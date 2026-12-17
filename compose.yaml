@@ -1,0 +1,33 @@
+x-fixture: &fixture
+  build: .
+  cpus: 1
+  mem_limit: 512m
+  healthcheck:
+    test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/health',timeout=1)"]
+    interval: 2s
+    retries: 20
+services:
+  baseline:
+    <<: *fixture
+    ports: ["127.0.0.1:8101:8000"]
+  candidate:
+    <<: *fixture
+    environment: {ROLE: candidate}
+    ports: ["127.0.0.1:8102:8000"]
+  control:
+    build: .
+    command: ["uvicorn","control:app","--host","0.0.0.0"]
+    environment:
+      STACK: "1"
+      DB: /data/runs.db
+      REVISION: ${REVISION:-local}
+    volumes: ["history:/data"]
+    depends_on:
+      baseline: {condition: service_healthy}
+      candidate: {condition: service_healthy}
+  dashboard:
+    build: ./frontend
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [control]
+volumes:
+  history:

@@ -1,0 +1,6 @@
+$ python runner.py healthy
+healthy PASS  []
+Exit status  0
+$ python runner.py field
+field FAIL  []
+Exit status  1
