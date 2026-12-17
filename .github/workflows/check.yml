@@ -1,0 +1,39 @@
+name: Release
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        type: choice
+        options: [healthy, field, delay, error, timeout]
+        default: healthy
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p artifacts
+          pip install -r requirements.txt
+          REVISION="$GITHUB_SHA" docker compose up -d --build --wait
+      - name: Verify dashboard and persisted reports
+        run: python verify_stack.py
+      - run: pytest -q --junitxml=artifacts/contracts.xml
+        id: contracts
+      - if: always() && steps.contracts.outcome != 'skipped'
+        env:
+          MODE: ${{ inputs.scenario || 'healthy' }}
+        run: |
+          cd artifacts
+          python ../runner.py "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vehicle-check
+          path: artifacts/
