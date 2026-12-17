@@ -24,7 +24,7 @@ REVISION=$(git rev-parse HEAD) docker compose up --build
 docker compose down
 ```
 
-The named history volume survives shutdown. Docker and hosted Actions were unavailable during local verification. The native services, production build, browser flow and CLI were exercised locally.
+The named history volume survives shutdown. The complete Compose stack was verified on GitHub Actions. The native services, production build, browser flow and CLI were also exercised locally.
 
 ## Run the release check
 
@@ -74,6 +74,11 @@ Warmups reduce cold-start effects. Alternating order and voting reduce sensitivi
 
 ## CI and release
 
-The Release workflow builds the full Compose stack, checks the dashboard and SQLite persistence across a control API restart, runs Pytest and the CLI and uploads generated artifacts even on test failure. After publishing, enable Actions and run the workflow manually with healthy and field to collect a green and red run. In the default branch ruleset require the **regression** status check before merging. Pull requests run the healthy scenario against the checked-out implementation. Both roles share source, so a shared defect can invalidate the baseline. For independent releases pin the baseline to a known-good image.
+The Release workflow builds the full Compose stack, checks the dashboard and SQLite persistence across a control API restart, runs Pytest and the CLI and uploads generated artifacts even on test failure. To reproduce the evidence, run the workflow manually with healthy and field to collect a green and red run. In the default branch ruleset require the **regression** status check before merging. Pull requests run the healthy scenario against the checked-out implementation. Both roles share source, so a shared defect can invalidate the baseline. For independent releases pin the baseline to a known-good image.
 
 See the [case study](CASE-STUDY.md), [screenshots and captioned walkthrough](evidence/) and [measured reports](reports/).
+Shiftcheck compares two vehicle API versions across 17 contracts and five endpoints.
+
+The [healthy run](https://github.com/ccgspsps/shiftcheck/actions/runs/50127568483) passed. The [deliberate regression](https://github.com/ccgspsps/shiftcheck/actions/runs/50127578330) failed as expected when two telemetry responses omitted the battery field. Both runs passed 41 Pytest checks and verified report persistence after restarting the Dockerized API.
+
+The release includes both hosted runs’ JSON and JUnit artifacts and a two-minute captioned walkthrough.

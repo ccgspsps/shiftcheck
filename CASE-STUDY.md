@@ -17,4 +17,4 @@ In the delayed run the baseline fleet p95 was 0.47, 0.68 and 0.47 ms. All contra
 - Used one fixture implementation with role-specific fault injection to keep data and routes identical. This trades independent release histories for controlled experiments.
 - Kept failed samples in the raw report so latency percentiles cannot mask lost requests. Stored complete reports in SQLite to keep exports consistent with the dashboard.
 - Switched to standalone Node 22 after the bundled runtime rejected the native Next.js compiler. Verified the production build and launched a healthy run in Chrome. A concurrent request returned 409, invalid mode returned 422 and history matched after restarting FastAPI.
-- Verified 41 Pytest cases and local CLI exit codes. The walkthrough uses captured dashboard screens and local command output. Docker startup and hosted workflow evidence remain pending.
+- Verified 41 Pytest cases and local CLI exit codes. The walkthrough includes hosted results. GitHub Actions verified the Docker stack and saved artifacts for both the passing and deliberately failing runs.

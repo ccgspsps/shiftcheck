@@ -1,0 +1,6 @@
+Healthy control    /    Run 50127568483
+PASS    41 tests passed, no new failures
+
+Missing field    /    Run 50127578330
+FAIL    Sensor fields and Second battery
+Exit code 1
